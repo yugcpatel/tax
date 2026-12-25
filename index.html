@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Canada Money Math — 2026 Canadian FHSA &amp; TFSA Tax Refund Calculator</title>
+  <meta name="description" content="Calculate your exact 2026 CRA tax refund for an FHSA contribution across BC, Alberta, Ontario, Saskatchewan, and Quebec, plus 20-year tax-free TFSA compounding." />
+  <meta name="theme-color" content="#060A13" />
+
+  <!-- OpenGraph / WhatsApp / iMessage Preview Metadata -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_CA" />
+  <meta property="og:title" content="Canada Money Math — 2026 CRA FHSA &amp; TFSA Tax Refund Calculator" />
+  <meta property="og:description" content="Run your province and salary against 2026 CRA brackets to see your FHSA tax refund and book a free 1-on-1 licensed setup call." />
+  <meta property="og:image" content="https://yugcpatel.github.io/tax/og-preview.png" />
+  <meta property="og:url" content="https://yugcpatel.github.io/tax/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Canada Money Math — 2026 FHSA &amp; TFSA Tax Calculator" />
+  <meta name="twitter:description" content="See how much the CRA refunds on your FHSA contribution and compare 20-year tax-free TFSA growth." />
+  <meta name="twitter:image" content="https://yugcpatel.github.io/tax/og-preview.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM TOKENS — Single Cool-Slate Hue Family (222 deg)
+       Dark Neutral + Light Neutral + Reserved Gold CTA Accent (180 deg rot)
+       ===================================================================== */
+    :root {
+      --bg-canvas: hsl(222, 54%, 5%);
+      --bg-elevated: hsl(222, 46%, 9%);
+      --bg-control: hsl(222, 40%, 13%);
+      --bg-control-hover: hsl(222, 38%, 16%);
+
+      --border-subtle: hsla(220, 35%, 78%, 0.11);
+      --border-strong: hsla(220, 35%, 82%, 0.22);
+
+      --text-primary: hsl(218, 36%, 97%);
+      --text-secondary: hsl(219, 20%, 73%);
+      --text-muted: hsl(220, 16%, 56%);
+
+      /* Semantic data token (paired with explicit words) */
+      --gain-fg: hsl(158, 72%, 52%);
+      --gain-bg: hsla(158, 72%, 46%, 0.13);
+      --loss-fg: hsl(348, 83%, 66%);
+
+      /* Von Restorff Primary Action Accent (<= 2 focal places per screen) */
+      --accent-gold: hsl(42, 94%, 56%);
+      --accent-gold-hover: hsl(42, 96%, 63%);
+      --accent-ink: hsl(222, 60%, 7%);
+
+      /* Hue-tinted shadows (never neutral muddy gray) */
+      --shadow-receipt: 0 28px 64px -16px hsla(222, 72%, 2%, 0.82),
+                        0 10px 24px -8px hsla(222, 65%, 3%, 0.68);
+
+      /* Concentric Radius Scale: R_inner = R_outer - padding */
+      --r-outer: 24px;
+      --r-pad: 24px;
+      --r-inner: 12px;
+      --r-control: 10px;
+
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+      --container-max: 1140px;
+      --gutter: clamp(20px, 5vw, 48px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background-color: var(--bg-canvas);
+      /* Eased multi-stop single top-left light source (zero 2-stop linear banding) */
+      background-image: radial-gradient(
+        ellipse 85% 60% at 18% 6%,
+        hsla(216, 58%, 22%, 0.36) 0%,
+        hsla(218, 54%, 17%, 0.22) 26%,
+        hsla(220, 52%, 12%, 0.11) 52%,
+        hsla(222, 54%, 7%, 0.03) 76%,
+        transparent 100%
+      );
+      overflow-x: clip;
+      position: relative;
+    }
+
+    /* Subtle physical grain overlay to prevent 8-bit gradient banding */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* WCAG 2.4.7 Visible Keyboard Focus Ring */
+    :focus-visible {
+      outline: 2px solid var(--accent-gold);
+      outline-offset: 3px;
+    }
+    :focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .code-id {
+      font-family: var(--font-mono);
+      font-variant-numeric: slashed-zero tabular-nums;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    /* =====================================================================
+       NAVIGATION — Simple links + 1 single-line CTA + outset active pill
+       ===================================================================== */
+    .site-header {
+      padding-block: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-flag {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      border-radius: 6px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      position: relative;
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      margin-inline: -10px; /* Outset active highlight sticks out past text, zero sideways jump */
+      border-radius: 8px;
+      transition: color 160ms ease, background-color 160ms ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a[aria-current="true"] {
+      color: var(--text-primary);
+      background-color: hsla(220, 35%, 80%, 0.08);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding-inline: 16px;
+      border-radius: var(--r-control);
+      background-color: var(--bg-control);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 160ms ease, transform 160ms ease;
+    }
+
+    .nav-cta:hover {
+      background-color: var(--bg-control-hover);
+    }
+
+    /* =====================================================================
+       HERO + LIVE CRA TAX RECEIPT (min-height: 100svh, asymmetric grid)
+       ===================================================================== */
+    .hero-section {
+      min-height: calc(100svh - 81px);
+      display: flex;
+      align-items: center;
+      padding-block: clamp(36px, 6vw, 76px);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: clamp(36px, 5vw, 68px);
+      align-items: start;
+      width: 100%;
+    }
+
+    .meta-kicker {
+      margin: 0 0 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .hero-title {
+      margin: 0 0 18px;
+      font-size: clamp(2.05rem, 4.1vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.032em;
+      color: var(--text-primary);
+    }
+
+    .hero-lead {
+      margin: 0 0 32px;
+      font-size: clamp(1rem, 1.35vw, 1.125rem);
+      font-weight: 400;
+      line-height: 1.62;
+      color: var(--text-secondary);
+      max-width: 54ch;
+    }
+
+    /* Unboxed Editorial Controls on Left Column (Not Everything in a Card) */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .field-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .field-readout {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Province Segmented Control (Outset active highlight, single-line pills) */
+    .province-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .prov-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      height: 42px;
+      border-radius: var(--r-control);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .prov-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-control);
+    }
+
+    .prov-btn[aria-pressed="true"] {
+      background-color: var(--bg-control-hover);
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    /* Custom Precision Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-control);
+      cursor: pointer;
+      margin: 6px 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 3px solid var(--bg-canvas);
+      box-shadow: 0 2px 10px hsla(222, 70%, 2%, 0.75);
+      transition: transform 140ms ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 3px solid var(--bg-canvas);
+      box-shadow: 0 2px 10px hsla(222, 70%, 2%, 0.75);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .preset-chip {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      height: 34px;
+      padding-inline: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .preset-chip:hover,
+    .preset-chip.is-active {
+      background-color: var(--bg-control);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    /* Words-based provincial & deadline notice (No colored left border slop!) */
+    .rule-note {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .rule-note strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       RIGHT FOCAL PIECE — Live CRA Tax-Efficiency Receipt (Concentric Radii)
+       ===================================================================== */
+    .tax-receipt {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-outer);
+      padding: var(--r-pad);
+      box-shadow: var(--shadow-receipt);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .receipt-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+
+    .receipt-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .refund-hero-block {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-inner); /* 24px outer - 12px concentric relation */
+      padding: 20px;
+    }
+
+    .refund-caption {
+      margin: 0 0 6px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .refund-amount {
+      margin: 0;
+      font-size: clamp(2.4rem, 4.6vw, 3.35rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--gain-fg);
+    }
+
+    .refund-meta {
+      margin: 10px 0 0;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Live Stacked Loop Comparison Bars */
+    .loop-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .bar-row-head strong {
+      color: var(--text-primary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      height: 12px;
+      width: 100%;
+      background-color: var(--bg-canvas);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-seg-principal {
+      height: 100%;
+      background-color: hsl(218, 22%, 44%);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-seg-fhsa {
+      height: 100%;
+      background-color: var(--gain-fg);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-seg-refund {
+      height: 100%;
+      background-color: var(--accent-gold);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .receipt-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 0.9rem;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--text-secondary);
+    }
+
+    .receipt-line strong {
+      color: var(--text-primary);
+      font-weight: 600;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    /* ONE Oversized Primary CTA (Gold Accent — Never Wraps on 375px) */
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      height: 54px;
+      padding-inline: 20px;
+      border: none;
+      border-radius: var(--r-inner);
+      background-color: var(--accent-gold);
+      color: var(--accent-ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 160ms ease, transform 160ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-gold-hover);
+      transform: translateY(-1px);
+    }
+
+    .cta-secondary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .link-quiet {
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+    }
+
+    .link-quiet:hover {
+      color: var(--text-primary);
+    }
+
+    /* =====================================================================
+       SECTION 2 — 20-Year TFSA Cash Trap vs Invested Compound Visualizer
+       (Distinct open layout rhythm — not repeating the hero grid)
+       ===================================================================== */
+    .compound-section {
+      padding-block: clamp(56px, 8vw, 96px);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .section-head {
+      max-width: 62ch;
+      margin-bottom: 36px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+
+    .section-sub {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.62;
+      color: var(--text-secondary);
+    }
+
+    .compound-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(28px, 4.5vw, 56px);
+      align-items: center;
+    }
+
+    .compound-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .stat-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding-top: 8px;
+    }
+
+    .stat-item {
+      padding-block: 6px;
+    }
+
+    .stat-item-label {
+      margin: 0 0 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .stat-item-val {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .val-cash {
+      color: var(--loss-fg);
+    }
+
+    .val-invested {
+      color: var(--gain-fg);
+    }
+
+    .chart-frame {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-outer);
+      padding: 24px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .chart-footnote {
+      margin: 12px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       SECTION 3 — Sequential 01 / 02 / 03 Licensed Setup Process + Advisor
+       ===================================================================== */
+    .process-section {
+      padding-block: clamp(56px, 8vw, 96px);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .process-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(36px, 5vw, 68px);
+      align-items: start;
+    }
+
+    .step-list {
+      list-style: none;
+      margin: 28px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 16px;
+      align-items: baseline;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: slashed-zero tabular-nums;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .step-body p {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .advisor-panel {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-outer);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Checklist #17: Hung opening quotation mark outside left text block edge */
+    .hung-quote {
+      margin: 0;
+      padding-left: 0.55em;
+      text-indent: -0.55em;
+      font-size: 1.04rem;
+      line-height: 1.6;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .advisor-identity {
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .advisor-role {
+      margin: 0 0 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .advisor-name {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .advisor-provinces {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       FOOTER — Educational Disclaimer & Clean Attribution
+       ===================================================================== */
+    .site-footer {
+      padding-block: 36px 48px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       RESPONSIVE DESIGN — Engineered for 375px small phones (Zero overflow)
+       ===================================================================== */
+    @media (max-width: 920px) {
+      .hero-grid,
+      .compound-layout,
+      .process-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-section {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+
+      .brand {
+        font-size: 0.94rem;
+        gap: 8px;
+      }
+
+      .nav-cta {
+        font-size: 0.82rem;
+        padding-inline: 12px;
+        height: 38px;
+      }
+
+      .tax-receipt,
+      .chart-frame,
+      .advisor-panel {
+        padding: 20px;
+      }
+
+      .prov-btn {
+        font-size: 0.84rem;
+        height: 40px;
+      }
+
+      .cta-secondary-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+    }
+
+    /* WCAG 2.3.3 Reduced Motion Respect */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a href="#top" class="brand" id="top">
+        <svg class="brand-flag" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="8" fill="#EF4444" />
+          <rect x="9" y="0" width="18" height="36" fill="#F8FAFC" />
+          <path d="M18 7 L20.2 13.2 L25 12.2 L21.8 17.2 L24 19.2 L19.2 19.2 L19.2 25 L16.8 25 L16.8 19.2 L12 19.2 L14.2 17.2 L11 12.2 L15.8 13.2 Z" fill="#DC2626" />
+        </svg>
+        <span>Canada Money Math</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#calculator" aria-current="true">Refund Calculator</a></li>
+          <li><a href="#tfsa-growth">20-Year TFSA Math</a></li>
+          <li><a href="#licensed-setup">Free Setup Call</a></li>
+        </ul>
+      </nav>
+
+      <a href="tel:+16047497575" class="nav-cta tabular">Call (604) 749-7575</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- SECTION 1: HERO + INTERACTIVE 2026 CRA FHSA/TFSA CALCULATOR -->
+    <section class="hero-section" id="calculator">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="meta-kicker">2026 CRA Tax Tables &bull; BC, AB, ON, SK &amp; QC</p>
+          <h1 class="hero-title">See how much the CRA owes you back for opening an FHSA.</h1>
+          <p class="hero-lead">
+            Unlike a TFSA, your $8,000 First Home Savings Account room stays at zero until the calendar year you officially open it—even with a $50 minimum start. Run your province and salary below.
+          </p>
+
+          <div class="controls-stack">
+            <!-- Province Selector -->
+            <div class="field-group">
+              <div class="field-header">
+                <span class="field-label" id="prov-label">Province</span>
+                <span class="code-id" id="marginal-rate-readout">28.2% marginal rate</span>
+              </div>
+              <div class="province-grid" role="group" aria-labelledby="prov-label">
+                <button type="button" class="prov-btn" data-prov="BC" aria-pressed="true">BC</button>
+                <button type="button" class="prov-btn" data-prov="AB" aria-pressed="false">AB</button>
+                <button type="button" class="prov-btn" data-prov="ON" aria-pressed="false">ON</button>
+                <button type="button" class="prov-btn" data-prov="SK" aria-pressed="false">SK</button>
+                <button type="button" class="prov-btn" data-prov="QC" aria-pressed="false">QC</button>
+              </div>
+            </div>
+
+            <!-- Annual Income Slider -->
+            <div class="field-group">
+              <div class="field-header">
+                <label class="field-label" for="income-slider">Annual taxable income</label>
+                <span class="field-readout tabular" id="income-display">$70,000</span>
+              </div>
+              <input type="range" id="income-slider" min="30000" max="220000" step="1000" value="70000" />
+            </div>
+
+            <!-- FHSA Contribution Slider -->
+            <div class="field-group">
+              <div class="field-header">
+                <label class="field-label" for="contrib-slider">FHSA contribution amount</label>
+                <span class="field-readout tabular" id="contrib-display">$8,000</span>
+              </div>
+              <input type="range" id="contrib-slider" min="50" max="16000" step="50" value="8000" />
+              <div class="preset-row" aria-label="Quick contribution presets">
+                <button type="button" class="preset-chip tabular" data-val="50">$50 Min Lock-In</button>
+                <button type="button" class="preset-chip tabular" data-val="4000">$4,000</button>
+                <button type="button" class="preset-chip tabular is-active" data-val="8000">$8,000 Annual</button>
+                <button type="button" class="preset-chip tabular" data-val="16000">$16,000 Stacked</button>
+              </div>
+            </div>
+
+            <p class="rule-note" id="province-rule-note">
+              <strong>BC Eligibility &amp; Dec 31 Cutoff:</strong> Legal contract age to open an FHSA in BC is 19+ (18+ in AB, ON, SK, QC). Opening on or before December 31 with at least $50 locks in $8,000 of carry-forward room for next year.
+            </p>
+          </div>
+        </div>
+
+        <!-- RIGHT FOCAL PIECE: LIVE TAX-EFFICIENCY RECEIPT -->
+        <aside class="tax-receipt" aria-label="Calculated CRA Tax Refund Breakdown">
+          <div class="receipt-top">
+            <span class="receipt-title">2026 CRA Refund Estimate</span>
+            <span class="code-id" id="receipt-code">CRA-2026-BC-01</span>
+          </div>
+
+          <div class="refund-hero-block">
+            <p class="refund-caption">Estimated spring tax refund (vs. $0 in TFSA alone)</p>
+            <p class="refund-amount tabular" id="refund-display">+$2,256</p>
+            <p class="refund-meta tabular" id="loop-summary">
+              Reinvesting that refund into your TFSA puts <strong>$10,256</strong> to work from $8,000 out of pocket.
+            </p>
+          </div>
+
+          <div class="loop-bars">
+            <div class="bar-row">
+              <div class="bar-row-head">
+                <span>Option A: TFSA alone (no deduction)</span>
+                <strong class="tabular" id="bar-tfsa-val">$8,000</strong>
+              </div>
+              <div class="bar-track" aria-hidden="true">
+                <div class="bar-seg-principal" id="bar-tfsa-fill" style="width: 78%"></div>
+              </div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-row-head">
+                <span>Option B: FHSA + refund to TFSA</span>
+                <strong class="tabular" id="bar-loop-val">$10,256</strong>
+              </div>
+              <div class="bar-track" aria-hidden="true">
+                <div class="bar-seg-fhsa" id="bar-fhsa-fill" style="width: 78%"></div>
+                <div class="bar-seg-refund" id="bar-refund-fill" style="width: 22%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="receipt-lines">
+            <div class="receipt-line">
+              <span>Federal tax reduction</span>
+              <strong class="tabular" id="fed-saved-val">$1,640</strong>
+            </div>
+            <div class="receipt-line">
+              <span id="prov-saved-label">BC provincial tax reduction</span>
+              <strong class="tabular" id="prov-saved-val">$616</strong>
+            </div>
+            <div class="receipt-line">
+              <span>Qualifying first-home withdrawal tax</span>
+              <strong class="tabular">$0 (100% Tax-Free)</strong>
+            </div>
+          </div>
+
+          <div class="cta-stack">
+            <a
+              href="https://wa.me/16047497575"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary"
+              id="whatsapp-cta"
+            >
+              WhatsApp Free Setup Call
+            </a>
+            <div class="cta-secondary-row">
+              <span>Chiragkumar Patel &bull; Free 1-on-1 Licensed Call</span>
+              <a href="tel:+16047497575" class="link-quiet tabular">Call (604) 749-7575</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 20-YEAR TFSA 0.5% BANK CASH TRAP vs INVESTED GROWTH -->
+    <section class="compound-section" id="tfsa-growth">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title">Why leaving cash in a 0.5% bank TFSA costs tens of thousands.</h2>
+          <p class="section-sub">
+            The word "Savings" in Tax-Free Savings Account tricks Canadians into leaving idle cash at 0.5%. A TFSA is an investment basket—test how your balance compounds tax-free when properly structured.
+          </p>
+        </div>
+
+        <div class="compound-layout">
+          <div class="compound-stats">
+            <div class="field-group">
+              <div class="field-header">
+                <label class="field-label" for="tfsa-amount-slider">Starting TFSA / FHSA balance</label>
+                <span class="field-readout tabular" id="tfsa-amount-display">$10,000</span>
+              </div>
+              <input type="range" id="tfsa-amount-slider" min="1000" max="50000" step="1000" value="10000" />
+            </div>
+
+            <div class="field-group">
+              <div class="field-header">
+                <label class="field-label" for="years-slider">Compounding timeline</label>
+                <span class="field-readout tabular" id="years-display">20 years</span>
+              </div>
+              <input type="range" id="years-slider" min="5" max="30" step="1" value="20" />
+            </div>
+
+            <div class="stat-pair">
+              <div class="stat-item">
+                <p class="stat-item-label">0.5% Big-Bank Cash</p>
+                <p class="stat-item-val val-cash tabular" id="cash-end-val">$11,049</p>
+              </div>
+              <div class="stat-item">
+                <p class="stat-item-label">8% Invested Growth*</p>
+                <p class="stat-item-val val-invested tabular" id="invest-end-val">$46,610</p>
+              </div>
+            </div>
+
+            <p class="rule-note tabular" id="compound-diff-note">
+              Difference: <strong>+$35,561</strong> in extra tax-free growth ($0 CRA tax on withdrawal).
+            </p>
+          </div>
+
+          <div class="chart-frame">
+            <svg class="chart-svg" viewBox="0 0 560 300" role="img" aria-label="20-year TFSA compounding comparison chart">
+              <!-- Subtle Horizontal Grid -->
+              <line x1="48" y1="40" x2="536" y2="40" stroke="hsla(220,35%,80%,0.09)" stroke-dasharray="4 4" />
+              <line x1="48" y1="115" x2="536" y2="115" stroke="hsla(220,35%,80%,0.09)" stroke-dasharray="4 4" />
+              <line x1="48" y1="190" x2="536" y2="190" stroke="hsla(220,35%,80%,0.09)" stroke-dasharray="4 4" />
+              <line x1="48" y1="256" x2="536" y2="256" stroke="hsla(220,35%,82%,0.26)" stroke-width="1.5" />
+
+              <!-- Area under 8% curve -->
+              <defs>
+                <linearGradient id="gainArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#22DF9B" stop-opacity="0.24" />
+                  <stop offset="100%" stop-color="#22DF9B" stop-opacity="0.0" />
+                </linearGradient>
+              </defs>
+              <path id="svg-invest-area" d="" fill="url(#gainArea)" />
+              <path id="svg-cash-line" d="" fill="none" stroke="#F25F7A" stroke-width="2.5" stroke-dasharray="6 4" />
+              <path id="svg-invest-line" d="" fill="none" stroke="#22DF9B" stroke-width="3.5" stroke-linecap="round" />
+
+              <circle id="svg-cash-dot" cx="536" cy="245" r="5" fill="#F25F7A" />
+              <circle id="svg-invest-dot" cx="536" cy="48" r="6" fill="#22DF9B" />
+
+              <text x="48" y="282" fill="#7D8CA3" font-size="12" font-family="Plus Jakarta Sans, sans-serif">Year 0</text>
+              <text x="536" y="282" fill="#7D8CA3" font-size="12" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" id="svg-end-year-lbl">Year 20</text>
+            </svg>
+            <p class="chart-footnote">
+              *Illustrative 8.0% annual compound rate shown for educational math comparison; market returns fluctuate and are not guaranteed.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SEQUENTIAL 01 / 02 / 03 SETUP PROCESS + LICENSED ADVISOR -->
+    <section class="process-section" id="licensed-setup">
+      <div class="wrap process-grid">
+        <div>
+          <h2 class="section-title">How your free 15-minute licensed setup works.</h2>
+          <p class="section-sub">
+            Whether you are locking in your FHSA with $50 before December 31, restructuring an idle bank TFSA, or reviewing family and Super Visa travel coverage, setup takes one short call.
+          </p>
+
+          <ol class="step-list">
+            <li class="step-row">
+              <span class="step-num">01</span>
+              <div class="step-body">
+                <h3>Verify your exact CRA room &amp; tax bracket</h3>
+                <p>CRA MyAccount portals often lag until spring. We check your exact contribution history first so you never trigger the 1% monthly over-contribution penalty.</p>
+              </div>
+            </li>
+            <li class="step-row">
+              <span class="step-num">02</span>
+              <div class="step-body">
+                <h3>Open &amp; structure the right Canadian accounts</h3>
+                <p>Activate your FHSA, TFSA, or RRSP (starting from $50/month) or compare personal, family, and parent visitor insurance options tailored to your province.</p>
+              </div>
+            </li>
+            <li class="step-row">
+              <span class="step-num">03</span>
+              <div class="step-body">
+                <h3>Put your tax refund loop on autopilot</h3>
+                <p>Instead of leaving contributions in 0.5% bank cash, align your portfolio and family protection plan with your actual first-home or retirement timeline.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="advisor-panel">
+          <blockquote class="hung-quote">
+            &ldquo;Ninety percent of finance videos online teach American Roth IRA and 401(k) rules that fail with the CRA. We built Canada Money Math so Canadians can run their real tax numbers first—and connect directly with a licensed advisor when ready.&rdquo;
+          </blockquote>
+
+          <div class="advisor-identity">
+            <p class="advisor-role">Free 1-on-1 Licensed Call</p>
+            <p class="advisor-name">Chiragkumar Patel</p>
+            <p class="advisor-provinces">Serving clients across BC, Alberta, Saskatchewan, Ontario &amp; Quebec</p>
+          </div>
+
+          <a
+            href="https://wa.me/16047497575"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary"
+            id="whatsapp-cta-bottom"
+          >
+            WhatsApp (604) 749-7575
+          </a>
+          <div class="cta-secondary-row">
+            <span>Prefer a regular phone call or SMS?</span>
+            <a href="tel:+16047497575" class="link-quiet tabular">Call (604) 749-7575</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p style="margin:0;">
+        <strong>Canada Money Math (@canada_money_math)</strong> &mdash; Educational financial literacy &amp; CRA tax calculators built in British Columbia.
+      </p>
+      <p style="margin:0;">
+        Disclaimer: Calculator outputs are general educational estimates based on published 2026 CRA federal and provincial personal income tax brackets (assuming basic personal amounts and standard employment income) and do not constitute personalized tax, legal, or investment advice. All licensed account openings, insurance needs analyses, and personalized recommendations are conducted directly by Chiragkumar Patel and appropriately licensed provincial partners.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    /* =====================================================================
+       2026 OFFICIAL CRA FEDERAL + PROVINCIAL PROGRESSIVE TAX ENGINE
+       Computes exact piecewise tax saved: Tax(Income) - Tax(Income - FHSA)
+       ===================================================================== */
+    const FED_2026 = {
+      bpa: 16452,
+      brackets: [
+        [58523, 0.14],
+        [117045, 0.205],
+        [181440, 0.26],
+        [258482, 0.29],
+        [Infinity, 0.33]
+      ]
+    };
+
+    const PROV_2026 = {
+      BC: {
+        name: "BC",
+        fullName: "British Columbia",
+        minAge: 19,
+        bpa: 13216,
+        abatement: 0,
+        brackets: [
+          [50363, 0.056],
+          [100728, 0.077],
+          [115648, 0.105],
+          [140430, 0.1229],
+          [190405, 0.147],
+          [265545, 0.168],
+          [Infinity, 0.205]
+        ]
+      },
+      AB: {
+        name: "AB",
+        fullName: "Alberta",
+        minAge: 18,
+        bpa: 22769,
+        abatement: 0,
+        brackets: [
+          [61200, 0.08],
+          [154259, 0.10],
+          [185111, 0.12],
+          [246813, 0.13],
+          [370220, 0.14],
+          [Infinity, 0.15]
+        ]
+      },
+      ON: {
+        name: "ON",
+        fullName: "Ontario",
+        minAge: 18,
+        bpa: 12989,
+        abatement: 0,
+        brackets: [
+          [53891, 0.0505],
+          [107785, 0.0915],
+          [150000, 0.1116],
+          [220000, 0.1216],
+          [Infinity, 0.1316]
+        ]
+      },
+      SK: {
+        name: "SK",
+        fullName: "Saskatchewan",
+        minAge: 18,
+        bpa: 20381,
+        abatement: 0,
+        brackets: [
+          [54532, 0.105],
+          [155805, 0.125],
+          [Infinity, 0.145]
+        ]
+      },
+      QC: {
+        name: "QC",
+        fullName: "Quebec",
+        minAge: 18,
+        bpa: 18571,
+        abatement: 0.165, /* 16.5% Federal Quebec Abatement */
+        brackets: [
+          [53255, 0.14],
+          [106495, 0.19],
+          [129590, 0.24],
+          [Infinity, 0.2575]
+        ]
+      }
+    };
+
+    function progressiveTax(income, brackets, bpa) {
+      if (income <= bpa) return 0;
+      let tax = 0;
+      let prev = 0;
+      for (const [limit, rate] of brackets) {
+        if (income > prev) {
+          const slice = Math.min(income, limit) - prev;
+          tax += slice * rate;
+          prev = limit;
+        } else {
+          break;
+        }
+      }
+      const creditRate = brackets[0][1];
+      return Math.max(0, tax - bpa * creditRate);
+    }
+
+    function marginalRateAt(income, brackets) {
+      for (const [limit, rate] of brackets) {
+        if (income <= limit) return rate;
+      }
+      return brackets[brackets.length - 1][1];
+    }
+
+    function fmtCAD(n) {
+      return "$" + Math.round(n).toLocaleString("en-CA");
+    }
+
+    let state = {
+      prov: "BC",
+      income: 70000,
+      contrib: 8000,
+      tfsaPrincipal: 10000,
+      years: 20
+    };
+
+    const provBtns = document.querySelectorAll(".prov-btn");
+    const incomeSlider = document.getElementById("income-slider");
+    const contribSlider = document.getElementById("contrib-slider");
+    const presetChips = document.querySelectorAll(".preset-chip");
+    const tfsaSlider = document.getElementById("tfsa-amount-slider");
+    const yearsSlider = document.getElementById("years-slider");
+
+    function updateCalculator() {
+      const pData = PROV_2026[state.prov];
+      const inc = state.income;
+      const ded = Math.min(state.contrib, inc);
+
+      const fedBefore = progressiveTax(inc, FED_2026.brackets, FED_2026.bpa) * (1 - pData.abatement);
+      const fedAfter = progressiveTax(inc - ded, FED_2026.brackets, FED_2026.bpa) * (1 - pData.abatement);
+      const fedSaved = Math.max(0, fedBefore - fedAfter);
+
+      const provBefore = progressiveTax(inc, pData.brackets, pData.bpa);
+      const provAfter = progressiveTax(inc - ded, pData.brackets, pData.bpa);
+      const provSaved = Math.max(0, provBefore - provAfter);
+
+      const totalRefund = Math.round(fedSaved + provSaved);
+      const loopTotal = state.contrib + totalRefund;
+
+      const fedMarg = marginalRateAt(inc, FED_2026.brackets) * (1 - pData.abatement);
+      const provMarg = marginalRateAt(inc, pData.brackets);
+      const topMarginalPct = ((fedMarg + provMarg) * 100).toFixed(1);
+
+      document.getElementById("income-display").textContent = fmtCAD(inc);
+      document.getElementById("contrib-display").textContent = fmtCAD(state.contrib);
+      document.getElementById("marginal-rate-readout").textContent = `${topMarginalPct}% marginal rate`;
+      document.getElementById("receipt-code").textContent = `CRA-2026-${state.prov}-01`;
+
+      document.getElementById("refund-display").textContent = "+" + fmtCAD(totalRefund);
+      document.getElementById("loop-summary").innerHTML =
+        `Reinvesting that refund into your TFSA puts <strong>${fmtCAD(loopTotal)}</strong> to work from ${fmtCAD(state.contrib)} out of pocket.`;
+
+      document.getElementById("bar-tfsa-val").textContent = fmtCAD(state.contrib);
+      document.getElementById("bar-loop-val").textContent = fmtCAD(loopTotal);
+
+      const basePct = loopTotal > 0 ? Math.max(12, (state.contrib / loopTotal) * 100) : 100;
+      const refPct = Math.max(0, 100 - basePct);
+      document.getElementById("bar-tfsa-fill").style.width = `${basePct.toFixed(1)}%`;
+      document.getElementById("bar-fhsa-fill").style.width = `${basePct.toFixed(1)}%`;
+      document.getElementById("bar-refund-fill").style.width = `${refPct.toFixed(1)}%`;
+
+      document.getElementById("fed-saved-val").textContent = fmtCAD(fedSaved);
+      document.getElementById("prov-saved-label").textContent = `${pData.name} provincial tax reduction`;
+      document.getElementById("prov-saved-val").textContent = fmtCAD(provSaved);
+
+      const ageNote = pData.minAge === 19
+        ? `Legal investment contract age in ${pData.fullName} is 19+ (18+ in AB, ON, SK, QC).`
+        : `Eligible first-time buyers in ${pData.fullName} can open an FHSA at age 18+ (19+ in BC).`;
+      document.getElementById("province-rule-note").innerHTML =
+        `<strong>${pData.name} Eligibility &amp; Dec 31 Cutoff:</strong> ${ageNote} Opening on or before December 31 with at least $50 locks in $8,000 of carry-forward room.`;
+
+      presetChips.forEach((chip) => {
+        chip.classList.toggle("is-active", Number(chip.dataset.val) === state.contrib);
+      });
+
+      // Dynamic pre-filled WhatsApp message to Chiragkumar Patel (604-749-7575)
+      const msg =
+        `Hi Chiragkumar, I came from @canada_money_math! I ran the 2026 calculator (${state.prov}, Income: ${fmtCAD(inc)}, FHSA: ${fmtCAD(state.contrib)} -> Est. CRA Refund: ${fmtCAD(totalRefund)}) and would like a free 1-on-1 licensed setup call.`;
+      const waUrl = `https://wa.me/16047497575?text=${encodeURIComponent(msg)}`;
+      document.getElementById("whatsapp-cta").href = waUrl;
+      document.getElementById("whatsapp-cta-bottom").href = waUrl;
+    }
+
+    function updateCompoundChart() {
+      const P = state.tfsaPrincipal;
+      const Y = state.years;
+      const cashEnd = P * Math.pow(1.005, Y);
+      const invEnd = P * Math.pow(1.08, Y);
+      const diff = invEnd - cashEnd;
+
+      document.getElementById("tfsa-amount-display").textContent = fmtCAD(P);
+      document.getElementById("years-display").textContent = `${Y} years`;
+      document.getElementById("cash-end-val").textContent = fmtCAD(cashEnd);
+      document.getElementById("invest-end-val").textContent = fmtCAD(invEnd);
+      document.getElementById("compound-diff-note").innerHTML =
+        `Difference: <strong>+${fmtCAD(diff)}</strong> in extra tax-free growth ($0 CRA tax on withdrawal).`;
+      document.getElementById("svg-end-year-lbl").textContent = `Year ${Y}`;
+
+      // Build responsive SVG polyline coordinates inside x=[48..536], y=[36..256]
+      const x0 = 48, x1 = 536, yBase = 256, yTop = 38;
+      const maxVal = Math.max(invEnd, P * 1.1);
+
+      const toX = (yr) => x0 + (yr / Y) * (x1 - x0);
+      const toY = (val) => yBase - ((val - P * 0.85) / (maxVal - P * 0.85)) * (yBase - yTop);
+
+      let cashD = "";
+      let invD = "";
+      for (let yr = 0; yr <= Y; yr++) {
+        const cx = toX(yr).toFixed(1);
+        const cyCash = toY(P * Math.pow(1.005, yr)).toFixed(1);
+        const cyInv = toY(P * Math.pow(1.08, yr)).toFixed(1);
+        cashD += (yr === 0 ? "M " : " L ") + `${cx} ${cyCash}`;
+        invD += (yr === 0 ? "M " : " L ") + `${cx} ${cyInv}`;
+      }
+
+      const areaD = `${invD} L ${x1} ${yBase} L ${x0} ${yBase} Z`;
+      document.getElementById("svg-cash-line").setAttribute("d", cashD);
+      document.getElementById("svg-invest-line").setAttribute("d", invD);
+      document.getElementById("svg-invest-area").setAttribute("d", areaD);
+
+      document.getElementById("svg-cash-dot").setAttribute("cy", toY(cashEnd).toFixed(1));
+      document.getElementById("svg-invest-dot").setAttribute("cy", toY(invEnd).toFixed(1));
+    }
+
+    provBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.prov = btn.dataset.prov;
+        provBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        updateCalculator();
+      });
+    });
+
+    incomeSlider.addEventListener("input", (e) => {
+      state.income = Number(e.target.value);
+      updateCalculator();
+    });
+
+    contribSlider.addEventListener("input", (e) => {
+      state.contrib = Number(e.target.value);
+      updateCalculator();
+    });
+
+    presetChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.contrib = Number(chip.dataset.val);
+        contribSlider.value = String(state.contrib);
+        updateCalculator();
+      });
+    });
+
+    tfsaSlider.addEventListener("input", (e) => {
+      state.tfsaPrincipal = Number(e.target.value);
+      updateCompoundChart();
+    });
+
+    yearsSlider.addEventListener("input", (e) => {
+      state.years = Number(e.target.value);
+      updateCompoundChart();
+    });
+
+    updateCalculator();
+    updateCompoundChart();
+  </script>
+</body>
+</html>
